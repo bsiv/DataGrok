@@ -1,91 +1,116 @@
-// ========================================
-// DataGrok Solutions - Main JavaScript
-// ========================================
+// ===== DataGrok Solutions — interactions =====
+document.addEventListener("DOMContentLoaded", () => {
+  // Header background on scroll
+  const header = document.querySelector(".header");
+  const onScroll = () => header.classList.toggle("scrolled", window.scrollY > 20);
+  onScroll();
+  window.addEventListener("scroll", onScroll, { passive: true });
 
-// Sticky Navigation
-const navbar = document.getElementById('navbar');
-
-function handleScroll() {
-  if (window.scrollY > 80) {
-    navbar.classList.add('scrolled');
-  } else {
-    navbar.classList.remove('scrolled');
-  }
-}
-
-window.addEventListener('scroll', handleScroll);
-window.addEventListener('load', handleScroll);
-
-// Mobile Navigation Toggle
-const navToggle = document.getElementById('navToggle');
-const navLinks = document.getElementById('navLinks');
-let overlay = null;
-
-function createOverlay() {
-  if (!overlay) {
-    overlay = document.createElement('div');
-    overlay.className = 'nav-overlay';
-    document.body.appendChild(overlay);
-    overlay.addEventListener('click', closeNav);
-  }
-}
-
-function openNav() {
-  navLinks.classList.add('active');
-  navToggle.classList.add('active');
-  createOverlay();
-  overlay.classList.add('active');
-  document.body.style.overflow = 'hidden';
-}
-
-function closeNav() {
-  navLinks.classList.remove('active');
-  navToggle.classList.remove('active');
-  if (overlay) overlay.classList.remove('active');
-  document.body.style.overflow = '';
-}
-
-navToggle.addEventListener('click', function () {
-  if (navLinks.classList.contains('active')) {
-    closeNav();
-  } else {
-    openNav();
-  }
-});
-
-// Close mobile nav when clicking a link
-navLinks.querySelectorAll('a').forEach(function (link) {
-  link.addEventListener('click', closeNav);
-});
-
-// Scroll Reveal Sections
-const sections = document.querySelectorAll('section');
-
-function revealSections() {
-  const triggerBottom = window.innerHeight * 0.85;
-  sections.forEach(function (section) {
-    const sectionTop = section.getBoundingClientRect().top;
-    if (sectionTop < triggerBottom) {
-      section.classList.add('visible');
-    }
+  // Mobile nav
+  const toggle = document.querySelector(".nav-toggle");
+  const links = document.querySelector(".nav-links");
+  toggle.addEventListener("click", () => {
+    const open = links.classList.toggle("open");
+    toggle.classList.toggle("open", open);
+    toggle.setAttribute("aria-expanded", open);
   });
-}
+  links.querySelectorAll("a").forEach(a =>
+    a.addEventListener("click", () => {
+      links.classList.remove("open");
+      toggle.classList.remove("open");
+      toggle.setAttribute("aria-expanded", "false");
+    })
+  );
 
-window.addEventListener('scroll', revealSections);
-window.addEventListener('load', revealSections);
-
-// Smooth Scroll for Anchor Links
-document.querySelectorAll('a[href^="#"]').forEach(function (anchor) {
-  anchor.addEventListener('click', function (e) {
-    e.preventDefault();
-    var target = document.querySelector(this.getAttribute('href'));
-    if (target) {
-      var offset = navbar.offsetHeight + 10;
-      var targetPosition = target.getBoundingClientRect().top + window.pageYOffset - offset;
-      window.scrollTo({
-        top: targetPosition,
-        behavior: 'smooth'
-      });
-    }
+  // Reveal on scroll
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add("visible");
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll(".reveal").forEach((el, i) => {
+    el.style.transitionDelay = `${(i % 4) * 70}ms`;
+    io.observe(el);
   });
+
+  // Count-up stats
+  const counters = document.querySelectorAll("[data-count]");
+  const countIO = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      const el = e.target;
+      const target = +el.dataset.count;
+      const start = performance.now();
+      const step = now => {
+        const p = Math.min((now - start) / 1200, 1);
+        el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+      countIO.unobserve(el);
+    });
+  }, { threshold: 0.6 });
+  counters.forEach(c => countIO.observe(c));
+
+  // Solution tabs
+  const tabs = document.querySelectorAll(".tab");
+  const panels = document.querySelectorAll(".tab-panel");
+  tabs.forEach(tab =>
+    tab.addEventListener("click", () => {
+      tabs.forEach(t => t.classList.toggle("active", t === tab));
+      panels.forEach(p => p.classList.toggle("active", p.dataset.panel === tab.dataset.tab));
+    })
+  );
+
+  // Only one accordion open at a time within a panel
+  document.querySelectorAll(".tab-panel").forEach(panel => {
+    const items = panel.querySelectorAll("details");
+    items.forEach(d =>
+      d.addEventListener("toggle", () => {
+        if (d.open) items.forEach(o => { if (o !== d) o.open = false; });
+      })
+    );
+  });
+
+  // Maturity model
+  const levelsData = [
+    {
+      quote: "“Our data lives in spreadsheets and nobody trusts the numbers.”",
+      desc: "Data is siloed across systems and files. Reporting is manual, inconsistent and slow. AI is a conversation, not a capability."
+    },
+    {
+      quote: "“We have reports, but every team calculates things differently.”",
+      desc: "Some centralised reporting exists, but definitions vary and pipelines are fragile. The priority is a governed, single source of truth."
+    },
+    {
+      quote: "“We finally have one platform and a version of the truth.”",
+      desc: "A modern platform such as Microsoft Fabric unifies data with shared semantic models, governance and automated pipelines. You're ready to pilot AI."
+    },
+    {
+      quote: "“AI is helping our people make better decisions every day.”",
+      desc: "Copilot, data agents and predictive models are embedded in workflows, backed by trusted data and responsible-AI guardrails."
+    },
+    {
+      quote: "“Data and AI are how we operate — not a project.”",
+      desc: "AI-driven insight is part of strategy and operations, continuously improved through DataOps, measured outcomes and an empowered internal team."
+    }
+  ];
+  const levelBtns = document.querySelectorAll(".level");
+  const quote = document.getElementById("level-quote");
+  const desc = document.getElementById("level-desc");
+  const fill = document.querySelector(".level-fill");
+  const setLevel = i => {
+    levelBtns.forEach((b, j) => b.classList.toggle("active", j === i));
+    quote.textContent = levelsData[i].quote;
+    desc.textContent = levelsData[i].desc;
+    fill.style.width = `${(i + 1) * 20}%`;
+  };
+  levelBtns.forEach((b, i) => b.addEventListener("click", () => setLevel(i)));
+  setLevel(0);
+
+  // Footer year
+  document.getElementById("year").textContent = new Date().getFullYear();
 });
