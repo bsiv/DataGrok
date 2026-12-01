@@ -70,12 +70,10 @@ p { margin: 0 0 1em; }
 }
 .header.scrolled { background: rgba(10, 15, 28, .82); backdrop-filter: blur(14px); border-color: var(--line); }
 .nav { display: flex; align-items: center; justify-content: space-between; height: 72px; }
-.logo { display: flex; align-items: center; gap: .6rem; font-family: var(--display); font-size: 1.3rem; }
-.logo-mark {
-  display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px;
-  background: var(--grad); color: #04111d; font-weight: 700; font-size: 1rem;
-}
-.logo-text strong { color: var(--accent); font-weight: 700; }
+.logo { display: inline-flex; align-items: flex-start; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-weight: 700; font-size: 1.65rem; letter-spacing: -0.03em; line-height: 1; }
+.wm-data { color: #3b82f6; }
+.wm-grok { color: #ff9933; }
+.wm-dot { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; margin: 2px 0 0 2px; }
 .nav-links { display: flex; align-items: center; gap: 2rem; list-style: none; margin: 0; padding: 0; }
 .nav-links a:not(.btn) { color: var(--muted); font-size: .95rem; transition: color .2s; }
 .nav-links a:not(.btn):hover { color: var(--text); }
